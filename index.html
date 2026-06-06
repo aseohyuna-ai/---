@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>어머니의 시험 | 디지털 교과서</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --paper:#fdf9f2;--ink:#1a1208;--ink2:#7a6a55;
+  --accent:#8b2500;--gold:#ffd700;
+  --slow:#2471a3;--pause:#27ae60;--fn:#b07030;
+  --border:#d4c09a;
+}
+body{
+  background:linear-gradient(160deg,#ede4cf,#d9cdb3);
+  min-height:100vh;
+  font-family:'Noto Sans KR',sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:36px 16px 60px;
+}
+
+/* ── 상단 ── */
+.top-bar{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.sub-label{font-size:10px;letter-spacing:4px;color:var(--ink2);text-transform:uppercase;}
+.page-num{font-family:'Nanum Myeongjo',serif;font-size:13px;color:var(--ink2);}
+
+/* ── 책 ── */
+.book{
+  width:100%;max-width:760px;
+  background:var(--paper);
+  border-radius:2px;
+  box-shadow:5px 10px 36px rgba(0,0,0,0.18),0 0 0 1px rgba(0,0,0,0.05);
+  padding:52px 64px 56px;
+  position:relative;overflow:hidden;
+}
+.book::before{content:'';position:absolute;left:0;top:0;bottom:0;width:40px;background:linear-gradient(to right,rgba(0,0,0,0.09),transparent);pointer-events:none;}
+
+.chapter-tag{display:block;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;}
+.story-title{font-family:'Nanum Myeongjo',serif;font-size:32px;font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:8px;}
+.story-author{font-family:'Nanum Myeongjo',serif;font-size:13px;color:var(--ink2);margin-bottom:28px;}
+.divider{width:56px;height:1px;background:var(--border);margin-bottom:24px;}
+
+/* ── 범례 ── */
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:11px 15px;background:rgba(255,255,255,0.55);border:1px solid var(--border);border-radius:4px;margin-bottom:28px;}
+.lg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);}
+.lg-dot{width:16px;height:16px;border-radius:2px;display:inline-block;}
+.lg-badge{font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;letter-spacing:.3px;}
+
+/* ── 본문 ── */
+.prose{font-family:'Nanum Myeongjo',serif;font-size:18px;line-height:2.25;color:var(--ink);letter-spacing:.02em;}
+.prose p{margin-bottom:1.4em;}
+.prose p.indent{text-indent:2em;}
+
+/* ── 단어 ── */
+.w{display:inline;border-radius:3px;padding:0 1px;transition:background .15s,color .15s;cursor:pointer;}
+.w:hover{background:rgba(0,0,0,0.04);}
+.w.read{color:#b0a085;}
+.w.current{background:var(--gold);color:var(--ink);border-radius:3px;padding:0 3px;}
+.w.slow-range{text-decoration:underline;text-decoration-color:rgba(36,113,163,.4);text-decoration-style:dotted;text-underline-offset:4px;}
+.w.emph-range{text-decoration:underline;text-decoration-color:rgba(139,37,0,.45);text-underline-offset:4px;}
+.w.fn-word{border-bottom:1.5px dotted var(--fn);color:var(--ink);}
+sup.fn-num{font-size:9px;color:var(--fn);vertical-align:super;margin-left:1px;}
+
+/* ── 가이드 마크 ── */
+.mark-pause{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;
+  background:rgba(39,174,96,.12);border:1.5px solid rgba(39,174,96,.5);
+  color:var(--pause);font-size:9px;font-weight:700;
+  margin:0 3px;vertical-align:middle;position:relative;top:-1px;
+  cursor:default;font-family:'Noto Sans KR',sans-serif;
+}
+.mark-slow{
+  display:inline-block;padding:1px 5px;border-radius:3px;
+  background:rgba(36,113,163,.09);border:1px solid rgba(36,113,163,.35);
+  color:var(--slow);font-size:9px;font-weight:600;
+  margin:0 3px;vertical-align:middle;position:relative;top:-1px;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.mark-emph{
+  display:inline-block;padding:1px 5px;border-radius:3px;
+  background:rgba(139,37,0,.08);border:1px solid rgba(139,37,0,.32);
+  color:var(--accent);font-size:9px;font-weight:600;
+  margin:0 3px;vertical-align:middle;position:relative;top:-1px;
+  font-family:'Noto Sans KR',sans-serif;
+}
+
+/* ── 툴팁 ── */
+.fn-tooltip{
+  display:none;position:fixed;z-index:999;
+  background:#fffbf0;border:1px solid var(--border);
+  border-radius:6px;padding:10px 32px 10px 14px;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  max-width:240px;font-size:13px;color:#3a2e1a;
+  font-family:'Noto Sans KR',sans-serif;line-height:1.6;
+}
+.fn-tooltip.show{display:block;}
+.fn-tooltip .close-btn{position:absolute;top:6px;right:8px;background:none;border:none;cursor:pointer;color:#9a8a6a;font-size:13px;}
+
+/* ── 각주 목록 ── */
+.fn-section{margin-top:36px;}
+.fn-divider{width:100%;height:1px;background:var(--border);margin-bottom:14px;}
+.fn-row{display:flex;gap:8px;margin-bottom:7px;align-items:baseline;}
+.fn-n{font-size:11px;color:var(--fn);min-width:14px;}
+.fn-w{font-size:12px;color:#8b4513;font-family:'Nanum Myeongjo',serif;font-weight:700;min-width:64px;}
+.fn-d{font-size:12px;color:#5a4e3a;line-height:1.6;}
+
+/* ── 컨트롤 ── */
+.controls{width:100%;max-width:760px;margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.btn-mic{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 24px;background:var(--ink);color:var(--paper);
+  border:none;border-radius:4px;
+  font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;
+  cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:background .2s;
+}
+.btn-mic.on{background:var(--accent);animation:pulseBtn 1.5s infinite;}
+.btn-mic:hover{filter:brightness(1.15);}
+.mic-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.btn-mic.on .mic-dot{background:#fff;animation:blink .8s infinite;}
+.btn-reset{
+  padding:12px 18px;background:transparent;color:var(--ink2);
+  border:1px solid var(--border);border-radius:4px;
+  font-family:'Noto Sans KR',sans-serif;font-size:13px;cursor:pointer;
+  transition:background .15s;
+}
+.btn-reset:hover{background:rgba(0,0,0,.05);}
+.status{font-size:12px;flex:1;text-align:right;color:var(--ink2);}
+.status.active{color:var(--accent);font-weight:500;}
+
+/* 클릭 안내 */
+.click-guide{
+  width:100%;max-width:760px;margin-top:10px;
+  padding:9px 14px;background:rgba(255,255,255,0.45);
+  border:1px solid var(--border);border-radius:4px;
+  font-size:11px;color:var(--ink2);line-height:1.6;
+}
+
+/* ── 진행바 ── */
+.prog-wrap{width:100%;max-width:760px;height:3px;background:rgba(0,0,0,.08);border-radius:2px;margin-top:10px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .35s ease;width:0;}
+.prog-label{width:100%;max-width:760px;text-align:right;font-size:11px;color:#9a8a72;margin-top:5px;min-height:16px;}
+
+/* ── 인식 텍스트 ── */
+.transcript-box{
+  width:100%;max-width:760px;margin-top:12px;
+  padding:10px 14px;background:rgba(255,255,255,.5);
+  border:1px dashed var(--border);border-radius:4px;display:none;
+}
+.transcript-box.show{display:block;}
+.transcript-label{font-size:10px;letter-spacing:2px;color:#b0a080;display:block;margin-bottom:4px;}
+.transcript-text{font-size:12px;color:#5a4e3a;line-height:1.7;}
+
+/* ── 마이크 없음 안내 ── */
+.no-mic-notice{
+  width:100%;max-width:760px;margin-top:12px;
+  padding:11px 14px;background:rgba(139,37,0,.05);
+  border:1px solid rgba(139,37,0,.2);border-radius:4px;
+  font-size:12px;color:var(--accent);display:none;
+}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes pulseBtn{0%,100%{box-shadow:0 2px 10px rgba(139,37,0,.3)}50%{box-shadow:0 2px 26px rgba(139,37,0,.6)}}
+
+@media(max-width:600px){
+  .book{padding:36px 24px 44px;}
+  .prose{font-size:16px;line-height:2.1;}
+  .story-title{font-size:26px;}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span class="sub-label">국어 · 문학 · 이야기</span>
+  <span class="page-num">34</span>
+</div>
+
+<div class="book">
+  <span class="chapter-tag">제1단원 · 인물의 삶</span>
+  <h1 class="story-title">어머니의 시험</h1>
+  <p class="story-author">글: 박숙희 &nbsp;·&nbsp; 그림: 정신경</p>
+  <div class="divider"></div>
+
+  <!-- 범례 -->
+  <div class="legend">
+    <div class="lg-item"><span class="lg-dot" style="background:#ffd700;border:1.5px solid #e6b800;"></span>지금 읽는 부분</div>
+    <div class="lg-item"><span class="lg-badge" style="color:#27ae60;border:1px solid rgba(39,174,96,.45);background:rgba(39,174,96,.1);">쉬</span>짧게 쉬어 읽기</div>
+    <div class="lg-item"><span class="lg-badge" style="color:#2471a3;border:1px solid rgba(36,113,163,.45);background:rgba(36,113,163,.1);">천천히</span>천천히 읽기</div>
+    <div class="lg-item"><span class="lg-badge" style="color:#8b2500;border:1px solid rgba(139,37,0,.4);background:rgba(139,37,0,.07);">강조</span>강조하여 읽기</div>
+    <div class="lg-item"><span class="lg-badge" style="color:#b07030;border:1px solid rgba(176,112,48,.45);background:rgba(176,112,48,.08);">*단어</span>각주 (클릭하면 뜻)</div>
+  </div>
+
+  <!-- 본문 -->
+  <div class="prose" id="prose"></div>
+
+  <!-- 각주 목록 -->
+  <div class="fn-section">
+    <div class="fn-divider"></div>
+    <div class="fn-row"><span class="fn-n">1</span><span class="fn-w">*섣달</span><span class="fn-d">음력으로 한 해의 맨 끝 달</span></div>
+    <div class="fn-row"><span class="fn-n">2</span><span class="fn-w">*사립문</span><span class="fn-d">나뭇가지를 엮어서 만든 문짝을 단 문</span></div>
+    <div class="fn-row"><span class="fn-n">3</span><span class="fn-w">*명필</span><span class="fn-d">글씨 잘 쓰기로 이름난 사람</span></div>
+    <div class="fn-row"><span class="fn-n">4</span><span class="fn-w">*한양</span><span class="fn-d">'서울'의 옛 이름</span></div>
+    <div class="fn-row"><span class="fn-n">5</span><span class="fn-w">*장안</span><span class="fn-d">'서울'을 수도 또는 번화한 도시라는 뜻으로 이르는 말</span></div>
+  </div>
+</div>
+
+<!-- 툴팁 -->
+<div class="fn-tooltip" id="fnTooltip">
+  <strong id="fnTipWord" style="color:#b07030;"></strong><br>
+  <span id="fnTipDef"></span>
+  <button class="close-btn" onclick="closeTooltip()">✕</button>
+</div>
+
+<!-- 컨트롤 -->
+<div class="controls">
+  <button class="btn-mic" id="btnMic" onclick="toggleRecord()">
+    <span class="mic-dot"></span>
+    <span id="btnLabel">소리내어 읽기 시작</span>
+  </button>
+  <button class="btn-reset" onclick="resetReading()">처음부터</button>
+  <span class="status" id="statusText">단어를 클릭하거나 마이크로 읽어보세요</span>
+</div>
+
+<div class="click-guide">
+  💡 <b>두 가지 방법으로 사용할 수 있어요</b><br>
+  &nbsp;&nbsp;① <b>소리내어 읽기</b> — 마이크 버튼을 누르고 소리 내어 읽으면 자동으로 따라가요 (Chrome + 마이크 허용 필요)<br>
+  &nbsp;&nbsp;② <b>클릭으로 넘기기</b> — 읽은 단어를 직접 클릭하면 노랗게 표시돼요
+</div>
+
+<div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+<div class="prog-label" id="progLabel"></div>
+
+<div class="transcript-box" id="transcriptBox">
+  <span class="transcript-label">🎙 인식된 텍스트</span>
+  <span class="transcript-text" id="transcriptText"></span>
+</div>
+<div class="no-mic-notice" id="noMicNotice">⚠️ 음성 인식이 지원되지 않는 환경입니다. 단어를 직접 클릭하여 진행하세요.</div>
+
+<script>
+// ── 각주 데이터 ──
+const FOOTNOTES = {
+  "섣달": {n:1, def:"음력으로 한 해의 맨 끝 달"},
+  "사립문": {n:2, def:"나뭇가지를 엮어서 만든 문짝을 단 문"},
+  "명필": {n:3, def:"글씨 잘 쓰기로 이름난 사람"},
+  "한양": {n:4, def:"'서울'의 옛 이름"},
+  "장안": {n:5, def:"'서울'을 수도 또는 번화한 도시라는 뜻으로 이르는 말"},
+};
+
+// ── 세그먼트 데이터 ──
+// 타입: w(단어) fn(각주단어) pause slow_s slow_e emph_s emph_e nl
+const SEG = [
+  // 단락1
+  {t:"slow_s"},
+  {t:"fn",w:"섣달"},{t:"w",w:"추운"},{t:"w",w:"새벽,"},{t:"pause"},
+  {t:"slow_e"},
+  {t:"w",w:"석봉은"},{t:"w",w:"스승께"},{t:"w",w:"작별"},{t:"w",w:"인사를"},{t:"w",w:"하고"},{t:"w",w:"고향집으로"},{t:"w",w:"향하였습니다."},{t:"pause"},
+  {t:"nl"},
+  {t:"w",w:"금방이라도"},{t:"w",w:"온몸이"},{t:"w",w:"꽁꽁"},{t:"w",w:"얼"},{t:"w",w:"듯"},{t:"w",w:"추운"},{t:"w",w:"날이었지만,"},{t:"pause"},
+  {t:"emph_s"},{t:"w",w:"어머니를"},{t:"w",w:"만난다는"},{t:"w",w:"생각에"},{t:"w",w:"추운"},{t:"w",w:"줄"},{t:"w",w:"모르고"},{t:"w",w:"달렸습니다."},{t:"emph_e"},{t:"pause"},
+  {t:"nl"},
+  {t:"w",w:"마침내"},{t:"w",w:"그리운"},{t:"fn",w:"사립문"},{t:"w",w:"안으로"},{t:"w",w:"들어섰습니다."},{t:"pause"},
+  {t:"w",w:"방"},{t:"w",w:"안에서"},{t:"w",w:"떡을"},{t:"w",w:"썰고"},{t:"w",w:"있는"},{t:"w",w:"어머니의"},{t:"w",w:"그림자가"},{t:"w",w:"문밖으로"},{t:"w",w:"비쳤습니다."},
+  {t:"nl"},
+  // 대화1
+  {t:"emph_s"},{t:"w",w:'"어머니!'},{t:"w",w:"소자가"},{t:"w",w:'돌아왔습니다."'},{t:"emph_e"},{t:"pause"},
+  {t:"nl"},
+  // 대화2
+  {t:"w",w:'"뭐?'},{t:"w",w:"내"},{t:"w",w:"아들이라고?"},{t:"pause"},
+  {t:"w",w:"그럴"},{t:"w",w:"리가!"},{t:"pause"},
+  {t:"slow_s"},{t:"w",w:"내"},{t:"w",w:"아들은"},{t:"w",w:"성공하여"},{t:"fn",w:"명필"},{t:"w",w:"이"},{t:"w",w:"되기"},{t:"w",w:"전에는"},{t:"w",w:"돌아오지"},{t:"w",w:"않기로"},{t:"w",w:"맹세하고"},{t:"fn",w:"한양"},{t:"w",w:"으로"},{t:"w",w:"떠났는데,"},{t:"slow_e"},{t:"pause"},
+  {t:"emph_s"},{t:"w",w:"겨우"},{t:"w",w:"3년"},{t:"w",w:"만에"},{t:"w",w:"명필이"},{t:"w",w:"되었단"},{t:"w",w:'말이냐?"'},{t:"emph_e"},
+  {t:"nl"},
+  // 대화3
+  {t:"w",w:'"네,'},{t:"w",w:"어머니."},{t:"pause"},
+  {t:"w",w:"제가"},{t:"w",w:"명필이"},{t:"w",w:"되어"},{t:"w",w:"돌아왔습니다."},{t:"pause"},
+  {t:"w",w:"사람들이"},{t:"w",w:"모두"},{t:"w",w:"저를"},{t:"w",w:"명필로"},{t:"w",w:"인정해"},{t:"w",w:"주었습니다."},{t:"pause"},
+  {t:"emph_s"},{t:"fn",w:"장안"},{t:"w",w:"에서는"},{t:"w",w:"저를"},{t:"w",w:"따를"},{t:"w",w:"사람이"},{t:"w",w:"없습니다."},{t:"emph_e"},{t:"pause"},
+  {t:"w",w:"이제"},{t:"w",w:"어머니를"},{t:"w",w:"편히"},{t:"w",w:'모시겠습니다."'},
+  {t:"nl"},
+  // 대화4
+  {t:"w",w:'"그렇다면'},{t:"w",w:"어디"},{t:"w",w:"보자."},{t:"pause"},{t:"w",w:'들어오너라."'},
+  {t:"nl"},
+  // 서술1
+  {t:"slow_s"},{t:"w",w:"어머니는"},{t:"w",w:"3년"},{t:"w",w:"만에"},{t:"w",w:"본"},{t:"w",w:"아들인데도"},{t:"slow_e"},
+  {t:"emph_s"},{t:"w",w:"조금도"},{t:"w",w:"반가운"},{t:"w",w:"기색"},{t:"w",w:"없이"},{t:"w",w:"싸늘한"},{t:"w",w:"얼굴로"},{t:"w",w:"석봉을"},{t:"w",w:"맞았습니다."},{t:"emph_e"},{t:"pause"},
+  {t:"w",w:"석봉이"},{t:"w",w:"절을"},{t:"w",w:"올렸지만,"},{t:"w",w:"받는"},{t:"w",w:"둥"},{t:"w",w:"마는"},{t:"w",w:"둥"},{t:"w",w:"하였습니다."},
+  {t:"nl"},
+  // 대화5
+  {t:"w",w:'"그래,'},{t:"w",w:"3년"},{t:"w",w:"만에"},{t:"w",w:"명필이"},{t:"w",w:"되었다니"},{t:"w",w:"장하구나."},{t:"pause"},
+  {t:"slow_s"},{t:"w",w:"그럼"},{t:"w",w:"어디"},{t:"w",w:"붓과"},{t:"w",w:"종이를"},{t:"w",w:"꺼내어"},{t:"w",w:"내"},{t:"w",w:"앞에서"},{t:"w",w:"한번"},{t:"w",w:"써"},{t:"w",w:"보아라."},{t:"slow_e"},{t:"pause"},
+  {t:"w",w:"대신"},{t:"w",w:"나는"},{t:"w",w:"떡을"},{t:"w",w:'썰겠다."'},
+  {t:"nl"},
+  // 서술2
+  {t:"w",w:"어머니는"},{t:"w",w:"석봉이"},{t:"w",w:"준비를"},{t:"w",w:"끝내자"},
+  {t:"emph_s"},{t:"w",w:"호롱불을"},{t:"w",w:"훅"},{t:"w",w:"꺼"},{t:"w",w:"버렸습니다."},{t:"emph_e"},{t:"pause"},
+  {t:"w",w:"석봉이"},{t:"w",w:"깜짝"},{t:"w",w:"놀라"},{t:"w",w:"물었습니다."},
+  {t:"nl"},
+  // 대화6
+  {t:"emph_s"},{t:"w",w:'"어머니,'},{t:"w",w:"왜"},{t:"w",w:"불을"},{t:"w",w:"끄십니까?"},{t:"pause"},{t:"w",w:"글씨를"},{t:"w",w:"어떻게"},{t:"w",w:'쓰라고요?"'},{t:"emph_e"},
+  {t:"nl"},
+  // 대화7
+  {t:"w",w:'"놀랄'},{t:"w",w:"것"},{t:"w",w:"없다."},{t:"pause"},
+  {t:"slow_s"},{t:"w",w:"네가"},{t:"w",w:"진정"},
+  {t:"emph_s"},{t:"w",w:"명필이라면"},{t:"w",w:"어둠"},{t:"w",w:"속에서도"},{t:"w",w:"글씨를"},{t:"w",w:"잘"},{t:"w",w:"쓸"},{t:"w",w:"수"},{t:"w",w:'있을'},{t:"w",w:'것이다."'},{t:"emph_e"},{t:"slow_e"},
+  {t:"nl"},
+  // 서술3
+  {t:"w",w:"그리하여"},{t:"w",w:"어둠"},{t:"w",w:"속에서"},{t:"w",w:"석봉은"},{t:"w",w:"글씨를"},{t:"w",w:"쓰고,"},{t:"w",w:"어머니는"},{t:"w",w:"떡을"},{t:"w",w:"썰었습니다."},{t:"pause"},
+  {t:"slow_s"},{t:"w",w:"한참"},{t:"w",w:"뒤,"},{t:"pause"},{t:"w",w:"불을"},{t:"w",w:"켜"},{t:"w",w:"보니"},{t:"slow_e"},
+  {t:"emph_s"},{t:"w",w:"이게"},{t:"w",w:"웬일일까요?"},{t:"emph_e"},{t:"pause"},
+  {t:"emph_s"},{t:"w",w:"어머니가"},{t:"w",w:"썬"},{t:"w",w:"떡은"},{t:"w",w:"쪽"},{t:"w",w:"고른데,"},{t:"pause"},
+  {t:"w",w:"석봉의"},{t:"w",w:"글씨는"},{t:"w",w:"크기도"},{t:"w",w:"모양도"},{t:"w",w:"제각각에다"},{t:"w",w:"삐뚤빼뚤"},{t:"w",w:"볼품이"},{t:"w",w:"없었습니다."},{t:"emph_e"},
+  {t:"nl"},
+  // 마지막
+  {t:"slow_s"},{t:"w",w:"석봉은"},{t:"w",w:"기가"},{t:"w",w:"막혔습니다."},{t:"slow_e"},{t:"pause"},
+  {t:"w",w:"어머니는"},{t:"w",w:"그럴"},{t:"w",w:"줄"},{t:"w",w:"알았다는"},{t:"w",w:"듯"},{t:"w",w:"놀라지도"},{t:"w",w:"않고"},
+  {t:"emph_s"},{t:"w",w:"차분히"},{t:"w",w:"말했습니다."},{t:"emph_e"},
+];
+
+// ── 파싱 ──
+let wordNodes = []; // {el, norm, idx}
+let wordCount = 0;
+
+function normalize(w){ return w.replace(/[^가-힣a-zA-Z0-9]/g,'').toLowerCase(); }
+
+function buildProse(){
+  const prose = document.getElementById('prose');
+  prose.innerHTML = '';
+  wordNodes = [];
+  wordCount = 0;
+
+  let p = document.createElement('p');
+  let paraIdx = 0;
+  prose.appendChild(p);
+
+  let inSlow=false, inEmph=false, slowFirst=false, emphFirst=false;
+
+  SEG.forEach(seg => {
+    if(seg.t==='nl'){
+      p = document.createElement('p');
+      p.className = 'indent';
+      prose.appendChild(p);
+      paraIdx++;
+      inSlow=false; inEmph=false;
+      return;
+    }
+    if(seg.t==='slow_s'){ inSlow=true; slowFirst=true; return; }
+    if(seg.t==='slow_e'){ inSlow=false; return; }
+    if(seg.t==='emph_s'){ inEmph=true; emphFirst=true; return; }
+    if(seg.t==='emph_e'){ inEmph=false; return; }
+    if(seg.t==='pause'){
+      const m=document.createElement('span');
+      m.className='mark-pause'; m.textContent='쉬'; m.title='잠깐 쉬어 읽기';
+      p.appendChild(m); p.appendChild(document.createTextNode(' '));
+      return;
+    }
+    if(seg.t==='w'||seg.t==='fn'){
+      // 구간 시작 배지
+      if(inSlow && slowFirst){
+        const m=document.createElement('span'); m.className='mark-slow'; m.textContent='천천히';
+        p.appendChild(m); p.appendChild(document.createTextNode(' '));
+        slowFirst=false;
+      }
+      if(inEmph && emphFirst){
+        const m=document.createElement('span'); m.className='mark-emph'; m.textContent='강조';
+        p.appendChild(m); p.appendChild(document.createTextNode(' '));
+        emphFirst=false;
+      }
+
+      const span=document.createElement('span');
+      const idx=wordCount++;
+      span.className='w';
+      if(inSlow) span.classList.add('slow-range');
+      if(inEmph) span.classList.add('emph-range');
+
+      if(seg.t==='fn'){
+        span.classList.add('fn-word');
+        span.innerHTML = '*'+seg.w+'<sup class="fn-num">'+FOOTNOTES[seg.w].n+'</sup>';
+        span.onclick=(e)=>{ e.stopPropagation(); showTooltip(seg.w, e); };
+      } else {
+        span.textContent=seg.w;
+      }
+
+      span.dataset.idx=idx;
+      span.addEventListener('click', function(e){
+        if(seg.t==='fn') return; // handled above
+        setCurrentWord(idx);
+      });
+
+      wordNodes.push({el:span, norm:normalize(seg.w), idx});
+      p.appendChild(span);
+      p.appendChild(document.createTextNode(' '));
+    }
+  });
+}
+
+// ── 하이라이트 ──
+let currentIdx = -1;
+
+function setCurrentWord(idx){
+  wordNodes.forEach(wn=>{
+    wn.el.classList.remove('current','read');
+    if(wn.idx < idx) wn.el.classList.add('read');
+    if(wn.idx === idx){
+      wn.el.classList.add('current');
+      wn.el.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+  currentIdx = idx;
+  const pct = wordNodes.length > 0 ? Math.round(((idx+1)/wordNodes.length)*100) : 0;
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progLabel').textContent = pct > 0 ? pct+'% 완료' : '';
+}
+
+// ── 음성 인식 ──
+let recognition = null;
+let isRecording = false;
+let fullTranscript = '';
+
+function toggleRecord(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    document.getElementById('noMicNotice').style.display='block';
+    return;
+  }
+  if(!isRecording){
+    if(!recognition){
+      recognition = new SR();
+      recognition.lang='ko-KR';
+      recognition.continuous=true;
+      recognition.interimResults=true;
+      recognition.onresult=(e)=>{
+        let interim='', final='';
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const t=e.results[i][0].transcript;
+          if(e.results[i].isFinal) final+=t; else interim+=t;
+        }
+        if(final) fullTranscript+=' '+final;
+        const display=(fullTranscript+' '+interim).trim();
+        document.getElementById('transcriptText').textContent=display;
+        document.getElementById('transcriptBox').classList.add('show');
+        // interim 우선 — 확정 기다리지 않고 즉시 반응
+        const latest = interim.trim() || final.trim();
+        if(latest) advanceByLatest(latest);
+      };
+      recognition.onerror=(e)=>{ if(e.error!=='no-speech') setStatus('오류: '+e.error,false); };
+      recognition.onend=()=>{ if(isRecording) recognition.start(); };
+    }
+    fullTranscript='';
+    recognition.start();
+    isRecording=true;
+    document.getElementById('btnMic').classList.add('on');
+    document.getElementById('btnLabel').textContent='읽기 중지';
+    setStatus('🎙 음성 인식 중…',true);
+  } else {
+    isRecording=false;
+    recognition.onend=null;
+    recognition.stop();
+    recognition=null;
+    document.getElementById('btnMic').classList.remove('on');
+    document.getElementById('btnLabel').textContent='소리내어 읽기 시작';
+    setStatus('일시 정지 · 다시 누르면 이어서 읽기',false);
+  }
+}
+
+// 두 한국어 단어 유사도: 앞글자 일치 비율
+function similarity(a, b){
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  if(a.startsWith(b)||b.startsWith(a)) return 0.9;
+  const minLen = Math.min(a.length, b.length);
+  let match = 0;
+  for(let i=0;i<minLen;i++){ if(a[i]===b[i]) match++; else break; }
+  if(match >= 2) return match / Math.max(a.length, b.length);
+  return 0;
+}
+
+// 현재 위치 기준 최대 탐색 범위 (단어 수) - 이 범위 밖은 절대 점프 안 함
+const MAX_JUMP = 12;
+
+function advanceByLatest(text){
+  const tokens = text.replace(/[^가-힣a-zA-Z0-9\s]/g,'').toLowerCase().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return;
+
+  // 가장 최근 토큰 2개만 사용 (빠른 반응)
+  const recent = tokens.slice(-2);
+
+  // ★ 핵심: 현재 위치에서 MAX_JUMP 이내만 탐색 → 점프 방지
+  const searchStart = Math.max(0, currentIdx);
+  const searchEnd = Math.min(wordNodes.length - 1, currentIdx + MAX_JUMP);
+
+  let bestIdx = -1;
+  let bestScore = 0;
+
+  for(let i=searchStart; i<=searchEnd; i++){
+    const score = tryMatch(i, recent);
+    if(score > bestScore){ bestScore=score; bestIdx=i; }
+  }
+
+  // 충분히 높은 점수일 때만 이동 (오인식으로 잘못 넘어가는 것 방지)
+  if(bestIdx >= 0 && bestScore >= 0.5 && bestIdx >= currentIdx){
+    setCurrentWord(bestIdx);
+  }
+}
+
+function tryMatch(startIdx, tokens){
+  let totalScore = 0;
+  let matched = 0;
+  for(let j=0; j<tokens.length && startIdx+j < wordNodes.length; j++){
+    const wn = wordNodes[startIdx+j].norm;
+    const tk = normalize(tokens[j]);
+    const s = similarity(wn, tk);
+    if(s >= 0.5){ totalScore += s; matched++; }
+    else break;
+  }
+  return matched > 0 ? totalScore / tokens.length : 0;
+}
+
+function resetReading(){
+  if(recognition){ recognition.onend=null; recognition.stop(); recognition=null; }
+  isRecording=false;
+  fullTranscript='';
+  currentIdx=-1;
+  wordNodes.forEach(wn=>wn.el.classList.remove('current','read'));
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('progLabel').textContent='';
+  document.getElementById('transcriptText').textContent='';
+  document.getElementById('transcriptBox').classList.remove('show');
+  document.getElementById('btnMic').classList.remove('on');
+  document.getElementById('btnLabel').textContent='소리내어 읽기 시작';
+  setStatus('단어를 클릭하거나 마이크로 읽어보세요',false);
+}
+
+function setStatus(msg,active){
+  const el=document.getElementById('statusText');
+  el.textContent=msg;
+  el.className='status'+(active?' active':'');
+}
+
+// ── 각주 툴팁 ──
+function showTooltip(word, e){
+  const tip=document.getElementById('fnTooltip');
+  const data=FOOTNOTES[word];
+  document.getElementById('fnTipWord').textContent='*'+word;
+  document.getElementById('fnTipDef').textContent=data.def;
+  const x=Math.min(e.clientX, window.innerWidth-250);
+  const y=e.clientY+10;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+  tip.classList.add('show');
+}
+function closeTooltip(){ document.getElementById('fnTooltip').classList.remove('show'); }
+document.addEventListener('click',()=>closeTooltip());
+
+// ── 초기화 ──
+buildProse();
+</script>
+</body>
+</html>
